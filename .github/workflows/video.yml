@@ -1,0 +1,21 @@
+name: Video (temporal)
+on:
+  push:
+    branches: [ccr-02a461ce-lrwes6]
+    paths: [".github/video/**", ".github/workflows/video.yml"]
+permissions:
+  contents: write
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q pillow
+      - run: python3 .github/video/buscar.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add video-candidatas
+          git commit -m "Videos candidatos (temporal)" || echo "sin cambios"
+          git push
