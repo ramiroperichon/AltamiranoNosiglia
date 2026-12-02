@@ -15,7 +15,7 @@
   <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     /* =========================================================
@@ -336,6 +336,85 @@
       .nosotros-visual { max-width: 520px; padding: 0 0 24px 24px; }
       .nosotros-visual .media { aspect-ratio: 5 / 4; }
       .nosotros-sello { right: 12px; bottom: 44px; }
+    }
+
+    /* =========================================================
+       EXPERIENCIA: TEXTO CON VIDEO (text mask)
+       ========================================================= */
+    .mascara { position: relative; background: var(--azul-noche); color: #fff; }
+    .mascara-escena {
+      position: relative; isolation: isolate; overflow: hidden;
+      height: 100vh; height: 100svh; min-height: 600px;
+      display: grid; place-items: center;
+    }
+    .mascara-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0F2738; }
+    /* Capa con fusión "multiply": el fondo azul oscurece el video y las letras blancas lo dejan ver completo. */
+    .mascara-capa {
+      position: absolute; inset: 0; z-index: 1;
+      display: grid; place-items: center;
+      background: #10293B; color: #fff;
+      mix-blend-mode: multiply;
+    }
+    .mascara-palabra {
+      position: relative; display: inline-block;
+      font-family: var(--fuente-display); font-weight: 900; font-variation-settings: "opsz" 144;
+      font-size: min(27vw, 58vh); line-height: .8; letter-spacing: -.045em;
+      text-transform: uppercase; white-space: nowrap; padding: .06em .04em 0;
+      transform-origin: var(--ox, 50%) var(--oy, 50%);
+      user-select: none;
+    }
+    .mascara-intro {
+      position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--header-h) + clamp(20px, 6vh, 64px));
+      text-align: center; opacity: var(--intro, 1); pointer-events: none;
+    }
+    .mascara-intro .antetitulo { color: var(--arena); margin: 0; }
+    .mascara-pista-txt {
+      position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(28px, 7vh, 72px);
+      display: flex; flex-direction: column; align-items: center; gap: .9rem;
+      font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .78);
+      opacity: var(--intro, 1); pointer-events: none;
+    }
+    .mascara-pista-txt .linea { width: 1px; height: 44px; background: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,0)); animation: bajar 2.2s var(--ease) infinite; transform-origin: top; }
+    @keyframes bajar { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+    .mascara-final {
+      position: absolute; inset: 0; z-index: 3;
+      display: flex; align-items: flex-end;
+      padding-bottom: clamp(48px, 10vh, 110px);
+      background: linear-gradient(0deg, rgba(11, 30, 44, .88) 0%, rgba(11, 30, 44, .45) 45%, rgba(11, 30, 44, 0) 75%);
+    }
+    .mascara-final-txt { max-width: 640px; }
+    .mascara-final .antetitulo { color: var(--acento); }
+    .mascara-final h2 { color: #fff; font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4rem); line-height: 1.02; }
+    .mascara-final h2 em { color: var(--acento); }
+    .mascara-final p { margin-top: 1.1rem; font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); color: rgba(255, 255, 255, .88); max-width: 34rem; }
+    .mascara-acciones { margin-top: 1.8rem; display: flex; flex-wrap: wrap; gap: .8rem; }
+    .mascara-pausa {
+      position: absolute; z-index: 4; left: max(16px, env(safe-area-inset-left)); bottom: 16px;
+      display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .45rem .85rem;
+      border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(11, 30, 44, .55);
+      color: #fff; font-size: .78rem; font-weight: 700; cursor: pointer;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    }
+    .mascara-pausa:hover { background: rgba(11, 30, 44, .8); }
+    .mascara-pausa .icono { width: 1rem; height: 1rem; }
+    .mascara-pausa .i-play { display: none; }
+    .mascara-pausa[aria-pressed="true"] .i-pausa { display: none; }
+    .mascara-pausa[aria-pressed="true"] .i-play { display: block; }
+
+    /* Versión estática (sin JS o con movimiento reducido): palabra arriba y texto abajo. */
+    .mascara:not(.animada) .mascara-capa { place-items: start center; padding-top: calc(var(--header-h) + 14vh); }
+    .mascara:not(.animada) .mascara-pista-txt { display: none; }
+
+    /* Versión animada con el desplazamiento */
+    .mascara.animada .mascara-pista { height: 260vh; }
+    .mascara.animada .mascara-escena { position: sticky; top: 0; }
+    .mascara.animada .mascara-final { opacity: var(--fin, 0); pointer-events: none; }
+    .mascara.animada.fin-visible .mascara-final { pointer-events: auto; }
+    .mascara.animada .mascara-final:focus-within { opacity: 1; pointer-events: auto; }
+    @media (max-width: 640px) {
+      .mascara-palabra { font-size: 28vw; }
+      .mascara:not(.animada) .mascara-capa { padding-top: calc(var(--header-h) + 10vh); }
+      .mascara-acciones .btn { flex: 1 1 100%; }
     }
 
     /* =========================================================
@@ -847,6 +926,8 @@
     <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M15 3.5h-2.4A4.1 4.1 0 0 0 8.5 7.6V10.5H6v3.5h2.5v6.5H12V14h2.6l.5-3.5H12V8.1c0-.5.4-.9.9-.9H15V3.5Z"/></symbol>
     <symbol id="i-valija" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M9 7v13M15 7v13"/></symbol>
     <symbol id="i-montana" viewBox="0 0 24 24"><path d="M2.5 19.5 9 9l3.8 6 2.2-3 6.5 7.5h-19Z"/><path d="m7.4 11.6 1.6 1 1.4-1"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-carta" viewBox="0 0 24 24"><path d="M4 5h11l5 5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M15 5v5h5M7 13h9M7 16.5h6"/></symbol>
@@ -1018,6 +1099,51 @@
             Conocé nuestros servicios
             <svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg>
           </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         EXPERIENCIA: texto con video (text mask)
+         Video: video/paisaje-*.mp4|webm (ver CREDITOS). Si falta, se ve el póster.
+         ========================================================= -->
+    <section class="mascara" id="experiencia" aria-labelledby="mascara-titulo">
+      <div class="mascara-pista">
+        <div class="mascara-escena">
+          <video class="mascara-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+                 poster="video/paisaje-poster.jpg"
+                 data-src-chico="video/paisaje-720" data-src-grande="video/paisaje-1080"></video>
+          <div class="mascara-capa" aria-hidden="true">
+            <span class="mascara-palabra">V<span data-foco>I</span>AJÁ</span>
+          </div>
+          <div class="mascara-intro" aria-hidden="true"><p class="antetitulo">Viví el viaje</p></div>
+          <div class="mascara-pista-txt" aria-hidden="true"><span>Deslizá para descubrir</span><span class="linea"></span></div>
+
+          <div class="mascara-final">
+            <div class="contenedor">
+              <div class="mascara-final-txt">
+                <p class="antetitulo">Viajes turísticos</p>
+                <h2 id="mascara-titulo">Paisajes que se viven, <em>no se cuentan.</em></h2>
+                <p>Montañas, lagos, cataratas y rutas que invitan a seguir. Contanos a dónde querés ir y te ayudamos a encontrar tu próximo viaje.</p>
+                <div class="mascara-acciones">
+                  <a class="btn btn-primario" href="#destinos">
+                    Ver destinos
+                    <svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg>
+                  </a>
+                  <a class="btn btn-claro" data-wa="turismo">
+                    <svg class="icono icono-relleno" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+                    Consultar por WhatsApp
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="mascara-pausa" type="button" aria-pressed="false">
+            <svg class="icono i-pausa" aria-hidden="true"><use href="#i-pausa"/></svg>
+            <svg class="icono i-play" aria-hidden="true"><use href="#i-play"/></svg>
+            <span class="txt">Pausar video</span>
+          </button>
         </div>
       </div>
     </section>
@@ -1509,7 +1635,7 @@
       </div>
 
       <details class="creditos" id="creditos" hidden>
-        <summary>Créditos de las fotografías</summary>
+        <summary>Créditos de las fotografías y el video</summary>
         <ul id="creditos-lista"></ul>
       </details>
       <div class="footer-legal">
@@ -1577,6 +1703,7 @@
 
   // Créditos de las fotografías (obligatorios para licencias Creative Commons BY / BY-SA).
   const CREDITOS = [
+    { foto: "Video: Cascadas del Iguazú (sección «Viajá»)", autor: "Brandon Antonio Segura Torres y Priscilla Vieto Bonilla", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0", fuente: "https://commons.wikimedia.org/wiki/File:Cascadas_del_Iguaz%C3%BA_en_varios_pisos_escalonadas.webm", cambios: true },
     { foto: "Península Llao Llao, Bariloche (portada)", autor: "Fernando", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0", fuente: "https://commons.wikimedia.org/wiki/File:Llao_Llao_Peninsula.jpg", cambios: true },
     { foto: "Vista desde el Cerro Campanario, Bariloche", autor: "Raf24~commonswiki", licencia: "CC BY 4.0", licenciaUrl: "https://creativecommons.org/licenses/by/4.0", fuente: "https://commons.wikimedia.org/wiki/File:Cerro_Campanario_-_view.jpg", cambios: true },
     { foto: "Cataratas del Iguazú", autor: "Acediscovery", licencia: "CC BY 4.0", licenciaUrl: "https://creativecommons.org/licenses/by/4.0", fuente: "https://commons.wikimedia.org/wiki/File:Iguazu-Falls-January-2013.jpg", cambios: true },
@@ -2179,11 +2306,11 @@
   function renderCreditos() {
     if (!CREDITOS.length) return;
     $("#creditos").hidden = false;
-    $("#creditos-resumen").textContent = "Fotografías de referencia de Wikimedia Commons, con licencias libres (ver créditos).";
+    $("#creditos-resumen").textContent = "Fotografías y video de referencia de Wikimedia Commons, con licencias libres (ver créditos).";
     $("#creditos-lista").innerHTML = CREDITOS.map((c) => {
       const lic = urlSegura(c.licenciaUrl) ? `<a href="${escaparHTML(urlSegura(c.licenciaUrl))}" target="_blank" rel="noopener noreferrer">${escaparHTML(c.licencia)}</a>` : escaparHTML(c.licencia);
       const fuente = urlSegura(c.fuente) ? `<a href="${escaparHTML(urlSegura(c.fuente))}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>` : "Wikimedia Commons";
-      return `<li>${escaparHTML(c.foto)}: ${escaparHTML(c.autor)}, ${lic}, vía ${fuente}${c.cambios ? " (recortada y optimizada)" : ""}.</li>`;
+      return `<li>${escaparHTML(c.foto)}: ${escaparHTML(c.autor)}, ${lic}, vía ${fuente}${c.cambios ? " (recortado y optimizado)" : ""}.</li>`;
     }).join("");
   }
 
@@ -2491,7 +2618,7 @@
     const enlaces = $$(".nav-lista a");
     const mapa = new Map(enlaces.map((a) => [a.getAttribute("href").slice(1), a]));
     const objetivos = {
-      servicios: "inicio", "por-que": "temporadas", "consulta-viaje": "viajes", preguntas: "pasajes"
+      servicios: "inicio", experiencia: "nosotros", "por-que": "temporadas", "consulta-viaje": "viajes", preguntas: "pasajes"
     };
     if ("IntersectionObserver" in window) {
       const obs = new IntersectionObserver((entradas) => {
@@ -2550,6 +2677,83 @@
     });
   }
 
+  // Sección con texto y video: carga diferida, pausa y zoom al desplazarse.
+  function iniciarMascara() {
+    const sec = $("#experiencia");
+    if (!sec) return;
+    const video = $(".mascara-video", sec);
+    const palabra = $(".mascara-palabra", sec);
+    const capa = $(".mascara-capa", sec);
+    const boton = $(".mascara-pausa", sec);
+    const reducido = reduceMotion();
+    const ahorro = !!(navigator.connection && navigator.connection.saveData);
+    let pausado = reducido || ahorro;
+    let visible = false;
+
+    function cargar() {
+      if (video.dataset.cargado || ahorro) return;
+      video.dataset.cargado = "1";
+      const base = window.innerWidth < 900 ? video.dataset.srcChico : video.dataset.srcGrande;
+      video.innerHTML = `<source src="${base}.webm" type="video/webm"><source src="${base}.mp4" type="video/mp4">`;
+      video.load();
+    }
+    function reproducir() {
+      if (pausado || !visible) { video.pause(); return; }
+      cargar();
+      const intento = video.play();
+      if (intento && intento.catch) intento.catch(() => {});
+    }
+    function pintarBoton() {
+      boton.setAttribute("aria-pressed", String(pausado));
+      $(".txt", boton).textContent = pausado ? "Reproducir video" : "Pausar video";
+    }
+    boton.addEventListener("click", () => { pausado = !pausado; if (!pausado) cargar(); pintarBoton(); reproducir(); });
+    pintarBoton();
+    if (ahorro) boton.hidden = true;
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => {
+        visible = en.isIntersecting;
+        if (visible) cargar();
+        reproducir();
+      }, { rootMargin: "400px 0px" }).observe(sec);
+    } else { visible = true; reproducir(); }
+
+    if (reducido) return;   // versión estática, sin zoom
+
+    sec.classList.add("animada");
+    const lim = (v) => Math.min(1, Math.max(0, v));
+
+    // El zoom se centra en el trazo de la "I" para "entrar" en la letra.
+    function origen() {
+      const f = $("[data-foco]", palabra);
+      sec.style.setProperty("--ox", `${f.offsetLeft + f.offsetWidth / 2}px`);
+      sec.style.setProperty("--oy", `${f.offsetTop + f.offsetHeight * 0.56}px`);
+    }
+    palabra.style.transformOrigin = "var(--ox) var(--oy)";
+    origen();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(origen);
+
+    let pendiente = false;
+    function actualizar() {
+      pendiente = false;
+      const r = sec.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      const p = total > 0 ? lim(-r.top / total) : 0;
+      const z = lim((p - 0.1) / 0.55);
+      palabra.style.transform = `scale(${Math.pow(90, z * z).toFixed(3)})`;
+      capa.style.opacity = String(1 - lim((p - 0.58) / 0.12));
+      sec.style.setProperty("--intro", String(1 - lim(p / 0.12)));
+      const fin = lim((p - 0.68) / 0.2);
+      sec.style.setProperty("--fin", String(fin));
+      sec.classList.toggle("fin-visible", fin > 0.02);
+    }
+    const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(actualizar); } };
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", () => { origen(); pedir(); });
+    actualizar();
+  }
+
   /* ==========================================================================
      INICIO
      ========================================================================== */
@@ -2575,6 +2779,7 @@
     iniciarFormPasajes();
     iniciarRevelado();
     iniciarFlotante();
+    iniciarMascara();
     iniciarAvisoConfig();
 
     $("#anio").textContent = new Date().getFullYear();
